@@ -36,13 +36,13 @@
 
 (defvar hare-mode-keywords
   '("as" "break" "const" "continue" "def" "else" "export" "fn" "for"
-    "if" "is" "let" "match" "return" "size" "static" "switch" "use"
+    "if" "is" "let" "match" "return" "static" "switch" "use"
     "_" "defer" "yield" "case" "type")
   "Keywords used in `hare-mode'.")
 
 (defvar hare-mode-types
   '("u8" "u16" "u32" "u64" "i8" "i16" "i32" "i64" "int" "uint"
-    "uintptr" "f32" "f64" "bool" "char" "str" "void" "struct" "union"
+    "uintptr" "f32" "f64" "bool" "char" "size" "str" "void" "struct" "union"
     "nullable" "null" "valist" "rune" "enum")
   "Types used in `hare-mode'.")
 
@@ -173,7 +173,7 @@ before changing the `hare-mode--smie-grammar'."
    (point)
    (progn
      (if (zerop (skip-syntax-backward "."))
-         (skip-syntax-backward "w_'"))
+	 (skip-syntax-backward "w_'"))
      (point))))
 
 (defun hare-mode--forward-token ()
@@ -186,7 +186,7 @@ before changing the `hare-mode--smie-grammar'."
    (point)
    (progn
      (if (zerop (skip-syntax-forward "."))
-         (skip-syntax-forward "w_'"))
+	 (skip-syntax-forward "w_'"))
      (point))))
 
 (defconst hare-mode--smie-grammar
@@ -196,7 +196,7 @@ before changing the `hare-mode--smie-grammar'."
      '((id)
        (branches (branches "|" branches))
        (toplevel (toplevel "," toplevel)
-                 (toplevel ";" toplevel)))
+		 (toplevel ";" toplevel)))
      '((assoc "|"))
      '((assoc ";") (assoc ",")))
     (smie-precs->prec2
@@ -231,8 +231,8 @@ documentation of this feature."
   (when (boundp 'electric-indent-inhibit) (setq electric-indent-inhibit t))
 
   (smie-setup hare-mode--smie-grammar #'hare-mode-smie-rules
-              :forward-token #'hare-mode--forward-token
-              :backward-token #'hare-mode--backward-token)
+	      :forward-token #'hare-mode--forward-token
+	      :backward-token #'hare-mode--backward-token)
 
   (setq-local beginning-of-defun-function #'hare-mode-beginning-of-defun)
   (setq-local end-of-defun-function #'hare-mode-end-of-defun)
