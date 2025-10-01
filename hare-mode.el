@@ -4,14 +4,17 @@
 ;; Copyright (C) 2020 Amin Bandali
 ;; Copyright (C) 2020 Theodor Thornhill
 ;; Copyright (C) 2022 Sebastian
-
+;; Copyright (C) 2024-2025 Alexander Grafov
+;;
 ;; Author: Benjamín Buccianti <benjamin@buccianti.dev>
 ;;         Amin Bandali <bandali@gnu.org>
 ;;         Theodor Thornhill <theo@thornhill.no>
 ;;         Sebastian <sebastian@sebsite.pw>
+;;         Alexander Grafov <grafov@inet.name>
+;;
 ;; Keywords: languages
-;; URL: https://git.sr.ht/~bbuccianti/hare-mode
-;; Version: 0.1.0
+;; URL: https://git.sr.ht/~grafov/hare-mode
+;; Version: 0.2.0
 
 ;; Hare mode is free software: you can redistribute it and/or modify
 ;; it under the terms of the GNU General Public License as published
@@ -35,9 +38,11 @@
 (require 'smie)
 
 (defvar hare-mode-keywords
-  '("as" "break" "const" "continue" "def" "else" "export" "fn" "for"
-    "if" "is" "let" "match" "return" "static" "switch" "use"
-    "_" "defer" "yield" "case" "type")
+  '("abort" "align" "alloc" "append" "as" "assert" "break" "case" "const"
+    "continue" "def" "defer" "delete" "done" "else" "export" "fn" "for"
+    "free" "if" "insert" "is" "len" "let" "match" "never" "nomem"
+    "offset" "opaque" "return" "static" "switch" "type" "use" "vaarg"
+    "vaend" "vastart" "yield" "_")
   "Keywords used in `hare-mode'.")
 
 (defvar hare-mode-types
@@ -51,9 +56,8 @@
   "Constants used in `hare-mode'.")
 
 (defvar hare-mode-builtins
-  '("@init" "@symbol" "@packed" "@test" "@fini" "@offset" "@noreturn" "len"
-    "offset" "free" "alloc" "assert" "vastart" "vaarg" "vaend"
-    "append" "insert" "delete" "abort")
+  '("@init" "@symbol" "@packed" "@test" "@fini" "@offset" "@noreturn"
+    "@threadlocal")
   "Built in identifiers used in `hare-mode'.")
 
 (defconst hare-mode--regexp-declaration-line-beginning
@@ -68,11 +72,11 @@
   "Indent hare code by this number of spaces.")
 
 (defvar hare-mode-map
-   (let ((map (make-sparse-keymap)))
-     (define-key map (kbd "<tab>") 'hare-mode-indent-forward)
-     (define-key map (kbd "<backtab>") 'hare-mode-indent-backward)
-     map)
-   "Keymap for `hare-mode'.")
+  (let ((map (make-sparse-keymap)))
+    (define-key map (kbd "<tab>") 'hare-mode-indent-forward)
+    (define-key map (kbd "<backtab>") 'hare-mode-indent-backward)
+    map)
+  "Keymap for `hare-mode'.")
 
 (defvar hare-mode-font-lock-defaults
   `((("\"\\.\\*\\?" . font-lock-string-face)
