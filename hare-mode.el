@@ -15,6 +15,7 @@
 ;; Keywords: languages
 ;; URL: https://git.sr.ht/~grafov/hare-mode
 ;; Version: 0.2.0
+;; Package-Requires: ((emacs "25.1"))
 
 ;; Hare mode is free software: you can redistribute it and/or modify
 ;; it under the terms of the GNU General Public License as published
@@ -124,8 +125,8 @@
        (rx (0+ (syntax whitespace)))
        (rx (opt (or "*" "&")) (or (1+ (any letter ":")))) ;; result type
        (rx (0+ (syntax whitespace)))
-       "="
-       ) 1)))
+       "=")
+     1)))
 
 (defun hare-mode-beginning-of-defun (&optional arg)
   "Jump to the beginning of a \"defun\".
