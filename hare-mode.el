@@ -4,7 +4,7 @@
 ;; Copyright (C) 2020 Amin Bandali
 ;; Copyright (C) 2020 Theodor Thornhill
 ;; Copyright (C) 2022 Sebastian
-;; Copyright (C) 2024-2025 Alexander Grafov
+;; Copyright (C) 2024-2026 Alexander Grafov
 ;;
 ;; Author: Benjamín Buccianti <benjamin@buccianti.dev>
 ;;         Amin Bandali <bandali@gnu.org>
@@ -14,7 +14,7 @@
 ;;
 ;; Keywords: languages
 ;; URL: https://git.sr.ht/~grafov/hare-mode
-;; Version: 0.2.0
+;; Version: 0.3.0
 ;; Package-Requires: ((emacs "25.1"))
 
 ;; Hare mode is free software: you can redistribute it and/or modify
@@ -57,8 +57,8 @@
   "Constants used in `hare-mode'.")
 
 (defvar hare-mode-builtins
-  '("@init" "@symbol" "@packed" "@test" "@fini" "@offset" "@noreturn"
-    "@threadlocal")
+  '("@init" "@symbol" "@packed" "@test" "@fini" "@noreturn"
+    "@threadlocal" "@undefined")
   "Built in identifiers used in `hare-mode'.")
 
 (defconst hare-mode--regexp-declaration-line-beginning
@@ -201,9 +201,10 @@ before changing the `hare-mode--smie-grammar'."
      '((id)
        (branches (branches "|" branches))
        (toplevel (toplevel "," toplevel)
-		 (toplevel ";" toplevel)))
+		 (toplevel ";" toplevel)
+		 (toplevel "else" toplevel)))
      '((assoc "|"))
-     '((assoc ";") (assoc ",")))
+     '((assoc ";") (assoc ",") (assoc "else")))
     (smie-precs->prec2
      '((assoc "+" "-" "^")
        (assoc "/" "*" "%")
@@ -224,7 +225,8 @@ documentation of this feature."
     (`(:before . ";") (smie-rule-parent))
     (`(:after . ";") (smie-rule-separator kind))
     (`(:before . ,(or "(" "[" "{")) (if (smie-rule-hanging-p) (smie-rule-parent)))
-    (`(:before . "=") (if (smie-rule-hanging-p) hare-mode-indent-offset))))
+    (`(:before . "=") (if (smie-rule-hanging-p) hare-mode-indent-offset))
+    (`(:before . "else") (smie-rule-parent))))
 
 ;;;###autoload
 (define-derived-mode hare-mode prog-mode "Hare"

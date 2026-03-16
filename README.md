@@ -10,6 +10,8 @@ It includes:
 Implementation tries to keep actual lists of keywords, builtins and attributes
 as described in the [language specification](https://harelang.org/specification/).
 
+On the moment of last change it uses Hare 0.26.0 syntax.
+
 ## Realization notes
 ### Indentation
 
