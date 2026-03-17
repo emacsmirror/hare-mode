@@ -15,10 +15,12 @@ On the moment of last change it uses Hare 0.26.0 syntax.
 ## Realization notes
 ### Indentation
 
-Hare mode uses SMIE for indentation. It defines a simple grammar, and tries to
-indent accordingly.  Until all quirks are fixed in the grammar and indentation,
-we offer some indentation bindings, making handling of indentation a little
-easier.
+The mode follows Hare’s canonical style with using 8-column hard tabs.
+
+Internally the mode uses SMIE for indentation. It defines a simple grammar, and
+tries to indent accordingly. Until all quirks are fixed in the grammar and
+indentation, we offer some indentation bindings, making handling of indentation
+a little easier.
 
 ### Bindings
 | Binding | Name                          |
@@ -28,7 +30,7 @@ easier.
 
 ## Installation
 
-Use appropriate way for your Emacs configuration
+Use appropriate way for your Emacs configuration.
 
 With `use-package` from MELPA:
 ``` emacs-lisp
