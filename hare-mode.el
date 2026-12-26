@@ -14,7 +14,7 @@
 ;;
 ;; Keywords: languages
 ;; URL: https://git.sr.ht/~grafov/hare-mode
-;; Version: 0.3.0
+;; Version: 0.4.0
 ;; Package-Requires: ((emacs "25.1"))
 
 ;; Hare mode is free software: you can redistribute it and/or modify
@@ -32,7 +32,8 @@
 
 ;;; Commentary:
 
-;; This is a major mode for editing `hare' files in GNU Emacs.
+;; This is a major mode for editing `hare' files in GNU Emacs. It covers
+;; language specification for hare v0.26.3.
 
 ;;; Code:
 
@@ -58,7 +59,7 @@
 
 (defvar hare-mode-builtins
   '("@init" "@symbol" "@packed" "@test" "@fini" "@noreturn"
-    "@threadlocal" "@undefined")
+    "@threadlocal" "@undefined" "@defined")
   "Built in identifiers used in `hare-mode'.")
 
 (defconst hare-mode--regexp-declaration-line-beginning
@@ -79,18 +80,44 @@
     map)
   "Keymap for `hare-mode'.")
 
+(defconst hare-mode--regexp-annotation
+  "#\\[[ \t\n]*[[:alpha:]_][[:alnum:]_]*"
+  "Regexp matching the head of a Hare annotation: `#[' plus identifier.")
+
+(defconst hare-mode--regexp-annotation
+  "#\\[[ \t\n]*[[:alpha:]_][[:alnum:]_]*"
+  "Regexp matching the head of a Hare annotation: `#[' plus identifier.")
+
+(defun hare-mode--font-lock-annotation (limit)
+  "Match a Hare annotation `#[identifier ...]' from point up to LIMIT.
+
+Note, that only the leading `#[' and the annotation identifier are
+matched, so the annotation tokens that follow (strings, parentheses,
+numbers) keep their usual fontification."
+  (let ((done nil))
+    (while (and (not done)
+                (re-search-forward hare-mode--regexp-annotation limit t))
+      (let ((face (get-text-property (match-beginning 0) 'face)))
+        (unless (memq (if (listp face) (car (last face)) face)
+                      '(font-lock-string-face font-lock-comment-face))
+          (setq done t))))
+    done))
+
 (defvar hare-mode-font-lock-defaults
   `((("\"\\.\\*\\?" . font-lock-string-face)
      (,(regexp-opt hare-mode-keywords 'symbols) . font-lock-keyword-face)
      (,(regexp-opt hare-mode-constants 'symbols) . font-lock-constant-face)
      (,(regexp-opt hare-mode-builtins 'symbols) . font-lock-builtin-face)
-     (,(regexp-opt hare-mode-types 'symbols) . font-lock-type-face))))
+     (,(regexp-opt hare-mode-types 'symbols) . font-lock-type-face)
+     (hare-mode--font-lock-annotation . font-lock-preprocessor-face)))
+  "Font-lock keywords for `hare-mode'.")
 
 (defconst hare-mode-syntax-table
   (let ((st (make-syntax-table)))
     ;; strings and characters
     (modify-syntax-entry ?\" "\"" st)
     (modify-syntax-entry ?\' "\"" st)
+    (modify-syntax-entry ?` "\"" st)
     (modify-syntax-entry ?\\ "\\" st)
 
     ;; comments
@@ -116,7 +143,8 @@
        (rx (0+ (syntax whitespace)))
        ;; Optional parameter list
        (rx (opt (syntax open-parenthesis)
-		(0+ (any letter ":" "*" "," "_" "[" "]" digit whitespace))
+		(0+ (any letter ":" "*" "," "_" "[" "]" digit whitespace
+			 "=" "." "|" "(" ")" "&" "!" "?" "@" "'"))
 		(syntax close-parenthesis)))
        (rx (0+ (syntax whitespace)))
        (rx (opt (1+ letter)))  ;; Optional nullable
