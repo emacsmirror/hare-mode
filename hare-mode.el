@@ -84,10 +84,6 @@
   "#\\[[ \t\n]*[[:alpha:]_][[:alnum:]_]*"
   "Regexp matching the head of a Hare annotation: `#[' plus identifier.")
 
-(defconst hare-mode--regexp-annotation
-  "#\\[[ \t\n]*[[:alpha:]_][[:alnum:]_]*"
-  "Regexp matching the head of a Hare annotation: `#[' plus identifier.")
-
 (defun hare-mode--font-lock-annotation (limit)
   "Match a Hare annotation `#[identifier ...]' from point up to LIMIT.
 
